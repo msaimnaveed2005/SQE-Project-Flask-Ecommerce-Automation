@@ -36,6 +36,11 @@ class LoginPage:
         field.send_keys(password)
         return self
 
+    def get_password_validation_message(self):
+        """Read the browser's validation message for the password field."""
+        field = self.wait.until(EC.visibility_of_element_located(self.PASSWORD_INPUT))
+        return field.get_property("validationMessage")
+
     def click_submit(self):
         """Click the submit button to submit credentials."""
         btn = self.wait.until(EC.element_to_be_clickable(self.SUBMIT_BUTTON))
