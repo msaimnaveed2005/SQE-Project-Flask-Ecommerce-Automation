@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 import pytest
 
 from tests.pages.cart_page import CartPage
@@ -30,3 +32,21 @@ def test_removing_last_product_shows_empty_cart(cart_with_phone):
     cart_page.open()
 
     assert cart_page.get_empty_cart_text() == "Your Cart is Empty"
+
+
+def test_quantity_changes_recalculate_cart_totals(cart_with_phone, seeded_products):
+    cart_page, product_name = cart_with_phone
+    unit_price = Decimal(str(seeded_products["phone"]["current_price"]))
+    delivery_fee = Decimal("200")
+
+    cart_page.click_plus(product_name)
+
+    assert cart_page.get_quantity(product_name) == "2"
+    assert Decimal(cart_page.get_subtotal()) == unit_price * 2
+    assert Decimal(cart_page.get_total()) == unit_price * 2 + delivery_fee
+
+    cart_page.click_minus(product_name)
+
+    assert cart_page.get_quantity(product_name) == "1"
+    assert Decimal(cart_page.get_subtotal()) == unit_price
+    assert Decimal(cart_page.get_total()) == unit_price + delivery_fee
