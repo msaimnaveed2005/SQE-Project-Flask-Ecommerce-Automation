@@ -50,3 +50,20 @@ def test_quantity_changes_recalculate_cart_totals(cart_with_phone, seeded_produc
     assert cart_page.get_quantity(product_name) == "1"
     assert Decimal(cart_page.get_subtotal()) == unit_price
     assert Decimal(cart_page.get_total()) == unit_price + delivery_fee
+
+
+def test_navigation_cart_shows_one_after_adding_product(
+    browser, live_server, seeded_customer, seeded_products
+):
+    login_page = LoginPage(browser, live_server).open()
+    login_page.login(seeded_customer["email"], seeded_customer["password"])
+    cart_page = CartPage(browser, live_server).open()
+
+    assert "fa-cart-shopping" in cart_page.get_navigation_cart_icon_classes()
+
+    product_name = seeded_products["phone"]["product_name"]
+    SearchPage(browser, live_server).open().search(product_name)
+    ProductPage(browser, live_server).click_add_to_cart(product_name)
+    cart_page.open()
+
+    assert "bi-1-square-fill" in cart_page.get_navigation_cart_icon_classes()

@@ -12,6 +12,8 @@ class CartPage:
     TOTAL_AMOUNT = (By.ID, "totalamount")
     SUBTOTAL_AMOUNT = (By.ID, "amount_tt")
     EMPTY_CART_MESSAGE = (By.XPATH, "//h1[contains(text(), 'Your Cart is Empty')]")
+    NAVIGATION_CART_LINK = (By.CSS_SELECTOR, '#items a[href="/cart"]')
+    NAVIGATION_CART_ICON = (By.CSS_SELECTOR, "i, svg")
 
     def __init__(self, browser, live_server):
         self.browser = browser
@@ -77,3 +79,9 @@ class CartPage:
         """Return the visible empty cart heading text."""
         elem = self.wait.until(EC.visibility_of_element_located(self.EMPTY_CART_MESSAGE))
         return elem.text.strip()
+
+    def get_navigation_cart_icon_classes(self):
+        """Read the classes that select the icon in the visible navigation link."""
+        link = self.wait.until(EC.visibility_of_element_located(self.NAVIGATION_CART_LINK))
+        icon = link.find_element(*self.NAVIGATION_CART_ICON)
+        return icon.get_dom_attribute("class").split()
