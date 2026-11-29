@@ -1,12 +1,13 @@
+import pytest
+
 from tests.pages.cart_page import CartPage
 from tests.pages.login_page import LoginPage
 from tests.pages.product_page import ProductPage
 from tests.pages.search_page import SearchPage
 
 
-def test_add_to_cart_shows_product_with_quantity_one(
-    browser, live_server, seeded_customer, seeded_products
-):
+@pytest.fixture
+def cart_with_phone(browser, live_server, seeded_customer, seeded_products):
     login_page = LoginPage(browser, live_server).open()
     login_page.login(seeded_customer["email"], seeded_customer["password"])
 
@@ -15,5 +16,17 @@ def test_add_to_cart_shows_product_with_quantity_one(
     product_page = ProductPage(browser, live_server)
     product_page.click_add_to_cart(product_name)
 
-    cart_page = CartPage(browser, live_server).open()
+    return CartPage(browser, live_server).open(), product_name
+
+
+def test_add_to_cart_shows_product_with_quantity_one(cart_with_phone):
+    cart_page, product_name = cart_with_phone
     assert cart_page.get_quantity(product_name) == "1"
+
+
+def test_removing_last_product_shows_empty_cart(cart_with_phone):
+    cart_page, product_name = cart_with_phone
+    cart_page.click_remove(product_name)
+    cart_page.open()
+
+    assert cart_page.get_empty_cart_text() == "Your Cart is Empty"

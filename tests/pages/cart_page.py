@@ -53,10 +53,11 @@ class CartPage:
         minus_btn.click()
 
     def click_remove(self, product_name):
-        """Click the Remove control inside the product's scoped row."""
+        """Click Remove and wait for the original cart row to detach."""
         row = self.get_row(product_name)
         remove_btn = row.find_element(By.CSS_SELECTOR, ".remove-cart")
         remove_btn.click()
+        self.wait.until(EC.staleness_of(row))
 
     def get_total(self):
         """Return the visible total amount string from the cart summary."""
