@@ -1,5 +1,7 @@
 ## 🐱‍🏍✨Flask E-commerce Application with Gunicorn✨🐱‍🏍
 
+[![Tests on main](https://github.com/msaimnaveed2005/SQE-Project-Flask-Ecommerce-Automation/actions/workflows/tests.yml/badge.svg?branch=main&event=push)](https://github.com/msaimnaveed2005/SQE-Project-Flask-Ecommerce-Automation/actions/workflows/tests.yml)
+
 🐍Python Project🐍
 
 📌Customers can sign in or sign up
@@ -27,3 +29,13 @@ docker pull monish247/ecommerce_python_image:latest
 
 docker run -itd -p 8034:80 monish247/ecommerce_python_image:latest
 
+## Continuous integration
+
+GitHub Actions runs the unit, integration, and Selenium tests on pushes and pull requests. Merging a pull request triggers a fresh run on `main`. The badge tracks push runs on `main` and links to the workflow history. Open a run and select **Run pytest suite** to see which tests passed or failed.
+
+To run the same checks locally, use Python 3.11 and Chrome:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -v
+```
