@@ -8,9 +8,12 @@ class CartPage:
     """Page Object for interacting with the shopping cart page (/cart)."""
 
     ROW_ITEMS = (By.CSS_SELECTOR, ".card-body > .row")
+    QUANTITY = (By.XPATH, ".//span[@id='quantity']")
     TOTAL_AMOUNT = (By.ID, "totalamount")
     SUBTOTAL_AMOUNT = (By.ID, "amount_tt")
     EMPTY_CART_MESSAGE = (By.XPATH, "//h1[contains(text(), 'Your Cart is Empty')]")
+    NAVIGATION_CART_LINK = (By.CSS_SELECTOR, '#items a[href="/cart"]')
+    NAVIGATION_CART_ICON = (By.CSS_SELECTOR, "i, svg")
 
     def __init__(self, browser, live_server):
         self.browser = browser
@@ -37,26 +40,30 @@ class CartPage:
     def get_quantity(self, product_name):
         """Return the visible quantity string from the product's scoped row."""
         row = self.get_row(product_name)
-        qty_elem = row.find_element(By.XPATH, ".//span[@id='quantity']")
+        qty_elem = row.find_element(*self.QUANTITY)
         return qty_elem.text.strip()
 
     def click_plus(self, product_name):
-        """Click the plus (+) control inside the product's scoped row."""
-        row = self.get_row(product_name)
-        plus_btn = row.find_element(By.CSS_SELECTOR, ".plus-cart")
-        plus_btn.click()
+        """Click plus and wait for the displayed quantity to change."""
+        self._click_quantity_control(product_name, ".plus-cart")
 
     def click_minus(self, product_name):
-        """Click the minus (-) control inside the product's scoped row."""
+        """Click minus and wait for the displayed quantity to change."""
+        self._click_quantity_control(product_name, ".minus-cart")
+
+    def _click_quantity_control(self, product_name, control):
         row = self.get_row(product_name)
-        minus_btn = row.find_element(By.CSS_SELECTOR, ".minus-cart")
-        minus_btn.click()
+        quantity = row.find_element(*self.QUANTITY)
+        previous_quantity = quantity.text.strip()
+        row.find_element(By.CSS_SELECTOR, control).click()
+        self.wait.until(lambda _: quantity.text.strip() != previous_quantity)
 
     def click_remove(self, product_name):
-        """Click the Remove control inside the product's scoped row."""
+        """Click Remove and wait for the original cart row to detach."""
         row = self.get_row(product_name)
         remove_btn = row.find_element(By.CSS_SELECTOR, ".remove-cart")
         remove_btn.click()
+        self.wait.until(EC.staleness_of(row))
 
     def get_total(self):
         """Return the visible total amount string from the cart summary."""
@@ -72,3 +79,9 @@ class CartPage:
         """Return the visible empty cart heading text."""
         elem = self.wait.until(EC.visibility_of_element_located(self.EMPTY_CART_MESSAGE))
         return elem.text.strip()
+
+    def get_navigation_cart_icon_classes(self):
+        """Read the classes that select the icon in the visible navigation link."""
+        link = self.wait.until(EC.visibility_of_element_located(self.NAVIGATION_CART_LINK))
+        icon = link.find_element(*self.NAVIGATION_CART_ICON)
+        return icon.get_dom_attribute("class").split()
