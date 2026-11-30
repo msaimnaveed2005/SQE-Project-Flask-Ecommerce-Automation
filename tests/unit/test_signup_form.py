@@ -53,3 +53,31 @@ def test_signup_form_username_minimum_length_boundary(app_context, username, is_
     else:
         assert "username" in form.errors
 
+
+@pytest.mark.parametrize(
+    "p1, p2, is_valid, error_field",
+    [
+        ("abc12", "secret123", False, "password1"),
+        ("abc123", "secret123", True, None),
+        ("secret123", "abc12", False, "password2"),
+        ("secret123", "abc123", True, None),
+    ],
+)
+def test_signup_form_password_minimum_length_boundary(
+    app_context, p1, p2, is_valid, error_field
+):
+    form_data = MultiDict({
+        "email": "synthetic_user@example.com",
+        "username": "validuser",
+        "password1": p1,
+        "password2": p2,
+    })
+    form = SignUpForm(formdata=form_data, meta={"csrf": False})
+
+    assert form.validate() is is_valid
+    if is_valid:
+        assert form.errors == {}
+    else:
+        assert set(form.errors.keys()) == {error_field}
+
+
