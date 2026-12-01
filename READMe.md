@@ -147,3 +147,7 @@ The workflow in [`.github/workflows/tests.yml`](.github/workflows/tests.yml) run
 - **Job details:** The **`Run pytest suite`** job runs on `ubuntu-24.04` with Python `3.11`, installs `requirements-dev.txt`, and executes `python -m pytest -v` across unit, integration, and headless Chrome UI tests.
 - **Viewing results:** Open the **Actions** tab on GitHub, select a workflow run, and open the **`Run pytest suite`** job to inspect step logs and test results.
 - **Status badge:** The **`Tests on main`** badge at the top of this README reflects push workflow runs on `main` (`branch=main&event=push`) and links to the full workflow run history.
+
+## Final Testing Report
+
+See [`docs/FINAL_TEST_REPORT.md`](docs/FINAL_TEST_REPORT.md) for the complete clean-clone test results, class test-data coverage examples, local and CI evidence screenshots, representative PRs, and the submission checklist.
