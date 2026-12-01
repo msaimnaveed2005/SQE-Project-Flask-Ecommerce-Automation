@@ -48,9 +48,14 @@ class LoginPage:
 
     def login(self, email, password):
         """Convenience action to fill email and password and submit."""
+        login_url = self.browser.current_url
         self.enter_email(email)
         self.enter_password(password)
         self.click_submit()
+        self.wait.until(
+            lambda browser: browser.current_url != login_url
+            or browser.find_elements(*self.ALERT_BOX)
+        )
 
     def get_alert_text(self):
         """Wait for alert box to be visible and return its text."""
