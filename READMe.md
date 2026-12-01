@@ -13,6 +13,7 @@ Our SQE project adds an automated **pytest** and **Selenium WebDriver** test sui
 
 ## Prerequisites
 
+- **Git** (to clone the repository)
 - **Python 3.11**
 - **Google Chrome** (used by Selenium WebDriver for UI tests)
 
@@ -37,7 +38,7 @@ To start the Flask application for manual exploration, run:
 
 Open **http://127.0.0.1:5000** in your browser to interact with the storefront. Press `Ctrl+C` in the terminal to stop the server.
 
-> **Note:** `main.py` is only for manual exploration. Do **not** leave it running for automated tests—the Selenium test fixture starts and stops its own isolated Flask server on a free loopback port against a temporary SQLite database.
+> Automated Selenium tests start and stop their own Flask server on a free loopback port. You can run them directly with pytest.
 
 ## Running the Test Suites
 
@@ -97,7 +98,7 @@ In [`tests/ui/test_login.py`](tests/ui/test_login.py), `test_valid_login_shows_l
 
 ### Reliability and Cleanup Design
 
-- **Temporary SQLite isolation:** Every test runs against its own temporary `test.sqlite3` file under pytest's `tmp_path` rather than `instance/database.sqlite3`, preventing data leakage between tests.
+- **Temporary SQLite isolation:** The integration and UI tests use the `app` fixture, which creates a separate `test.sqlite3` under pytest's `tmp_path` for each test. The unit tests exercise password and form logic in memory.
 - **Explicit waits:** Page Objects use `WebDriverWait(browser, timeout=5)` with Selenium `expected_conditions` (visibility, clickability, URL changes, and `staleness_of` on row removal) or explicit text-change waits after AJAX cart updates, avoiding arbitrary sleeps.
 - **Guaranteed fixture cleanup:** `try ... finally` blocks ensure teardown runs even after a failure: `browser` calls `driver.quit()`, `live_server` calls `server.shutdown()` and `thread.join()`, and `app` calls `db.session.remove()` and `db.engine.dispose()`.
 
@@ -113,17 +114,15 @@ To add a new browser workflow (for example, opening the customer profile page):
    from selenium.webdriver.support.ui import WebDriverWait
 
    class ProfilePage:
-       HEADING = (By.TAG_NAME, "h1")
+       USERNAME = (By.CSS_SELECTOR, ".card > h3")
 
-       def __init__(self, browser, live_server):
-           self.browser = browser
-           self.live_server = live_server
+       def __init__(self, browser):
            self.wait = WebDriverWait(browser, timeout=5)
 
-       def get_heading_text(self):
-           return self.wait.until(EC.visibility_of_element_located(self.HEADING)).text.strip()
+       def get_username(self):
+           return self.wait.until(EC.visibility_of_element_located(self.USERNAME)).text.strip()
    ```
-2. Add a test file in `tests/ui/` that reuses `browser`, `live_server`, and `seeded_customer` (or `seeded_products`), then assert visible page outcomes.
+2. Add a test in `tests/ui/` that reuses `browser`, `live_server`, and `seeded_customer`. Sign in through `LoginPage`, open the profile from the Account menu, and assert that `ProfilePage(browser).get_username()` returns the seeded shopper's username.
 
 ## Implemented Test Coverage and Scope
 
